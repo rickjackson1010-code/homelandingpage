@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Motion Graphics Portfolio — Interactive</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0d12; --card:#14161b; --accent:#ff6d00; --accent2:#7c3aed; --muted:#9aa6b2; --glass: rgba(255,255,255,0.04);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;background:var(--bg);color:#e8eef6;line-height:1.6;overflow-x:hidden}
+  /* ====== Live background ====== */
+  .bg-wrap{position:fixed;inset:0;z-index:-2}
+  #bgCanvas{position:absolute;inset:0;width:100%;height:100%}
+  .grain{pointer-events:none;position:absolute;inset:-50%;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1600"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.05"/></svg>');background-size:40% 40%;mix-blend-mode:overlay;animation:grain 18s steps(10) infinite}
+  @keyframes grain{0%{transform:translate(0,0)} 100%{transform:translate(-10%, -10%)}}
+  /* ====== Header / Hero ====== */
+  header{position:relative;padding:96px 20px 72px;text-align:center;border-bottom:1px solid rgba(255,255,255,0.06)}
+  header .hero{max-width:1100px;margin:0 auto}
+  .badge{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);padding:6px 10px;border-radius:999px;font-size:.85rem;color:#dbe7ff}
+  .pulse{width:8px;height:8px;border-radius:50%;background:linear-gradient(90deg,var(--accent),#ffd28a);box-shadow:0 0 0 0 rgba(255,109,0,0.6);animation:pulse 2s infinite}
+  @keyframes pulse{to{box-shadow:0 0 0 12px rgba(255,109,0,0)}}
+  .kicker{margin:14px 0 10px;color:#b8c4d0}
+  .headline{font-size: clamp(2rem, 4.8vw, 5rem); margin:8px 0 10px; font-weight:800; letter-spacing:-0.02em; line-height:1.05; }
+  .headline .grad{background:linear-gradient(90deg,#ff9a3d,var(--accent),var(--accent2),#22d3ee,#ff9a3d);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 10s ease-in-out infinite}
+  @keyframes shift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  .rotator{display:inline-block;min-width:9ch;white-space:nowrap;position:relative}
+  .rotator span{position:absolute;inset:0;opacity:0;transform:translateY(16px);transition:opacity .6s, transform .6s}
+  .rotator span.active{opacity:1;transform:none}
+  header p{margin:16px auto 22px;color:#c8d2dd;max-width:760px}
+  .cta-wrap{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .cta,.ghost{padding:12px 22px;border-radius:999px;font-weight:700;cursor:pointer}
+  .cta{background:linear-gradient(90deg,#ff8a3d,var(--accent));color:#071018;border:none;box-shadow:0 10px 30px rgba(255,109,0,0.22);transition:transform .25s}
+  .cta:hover{transform:translateY(-3px)}
+  .ghost{background:transparent;border:1px solid rgba(255,255,255,0.18);color:#e8eef6}
+  .trust{opacity:.8;margin-top:18px;font-size:.9rem}
+  .trust img{height:22px;opacity:.8;filter:grayscale(1);margin:0 8px}
+  /* added: inline brand chips (Aurora, Kite, North) */
+  .brand{display:inline-flex;align-items:center;gap:8px;margin:0 10px;padding:4px 10px;border:1px solid rgba(255,255,255,0.12);border-radius:999px;background:rgba(255,255,255,0.04)}
+  .brand svg{width:18px;height:18px;opacity:.9}
+
+  main{max-width:1160px;margin:40px auto;padding:0 20px}
+  section{padding:48px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+  h2{font-size:1.5rem;margin:0 0 18px;color:#fff}
+  .muted{color:var(--muted)}
+
+  .grid{display:grid;gap:18px}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .grid.resp{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+
+  /* ====== Cards ====== */
+  .card{background:linear-gradient(180deg,rgba(255,255,255,0.02), #0d1016);padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.08);box-shadow:0 8px 30px rgba(2,6,23,0.5);cursor:pointer;transition:transform .28s cubic-bezier(.2,.9,.2,1),box-shadow .28s,border-color .28s}
+  .card:hover{transform:translateY(-8px);box-shadow:0 22px 60px rgba(0,0,0,0.6);border-color:rgba(255,255,255,0.18)}
+  .card h3{margin:8px 0 6px;color:#fff;font-size:1.05rem}
+  .card p{margin:0;color:#b9c4cf;font-size:0.95rem}
+  .thumb{display:block;width:100%;aspect-ratio: 16/10;object-fit:cover;border-radius:10px;margin-bottom:12px;background:#0b0b0b}
+  .thumb[loading]{content-visibility:auto}
+  .chip{display:inline-block;padding:4px 8px;border-radius:999px;background:rgba(124,58,237,0.18);border:1px solid rgba(124,58,237,0.35);font-size:.75rem;color:#e3d5ff}
+
+  /* form */
+  form{max-width:640px;margin:0 auto;display:grid;gap:12px}
+  input,select,textarea{background:#0d1014;border:1px solid rgba(255,255,255,0.12);padding:12px;border-radius:10px;color:#e8eef6;font-size:1rem}
+  textarea{min-height:140px;resize:vertical}
+  .row{display:flex;gap:12px}
+  .row .col{flex:1}
+  button[type=submit]{background:linear-gradient(90deg,#ff8a3d,var(--accent));border:none;padding:12px;border-radius:10px;font-weight:700;color:#071018;cursor:pointer}
+  footer{padding:30px 20px;text-align:center;color:#a5b1be;font-size:0.95rem}
+
+  /* fade-in helper */
+  .fade-in{opacity:0;transform:translateY(18px);transition:opacity .9s ease, transform .9s ease}
+  .fade-in.visible{opacity:1;transform:none}
+
+  /* modal */
+  #modal{display:none;position:fixed;inset:0;background:linear-gradient(rgba(3,6,10,0.85), rgba(3,6,10,0.95));z-index:9999;align-items:center;justify-content:center;padding:24px}
+  #modal .inner{position:relative;max-width:1100px;width:100%;max-height:88vh;border-radius:12px;overflow:hidden;background:#050608;border:1px solid rgba(255,255,255,0.12);display:grid;grid-template-columns:1fr;align-items:center;justify-items:center;padding:18px}
+  #modal .close{position:absolute;top:14px;right:14px;color:var(--accent);background:transparent;border:none;font-size:28px;cursor:pointer}
+  #modal img, #modal video, #modal iframe{max-width:100%;max-height:82vh;border-radius:8px;display:block}
+
+  /* ====== Added minimal styles for About & Testimonials ====== */
+  .about-wrap{display:grid;grid-template-columns:1.2fr .8fr;gap:18px}
+  .about-point{display:flex;gap:10px;align-items:flex-start}
+  .about-point svg{flex:0 0 18px;margin-top:3px}
+  .avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,0.12)}
+  .quote{font-size:.98rem;color:#cfd7df}
+  .byline{font-size:.85rem;color:#9fb0bf;margin-top:6px}
+
+  /* responsive tweaks */
+  @media (max-width:880px){ .grid.cols-3{grid-template-columns:repeat(2,1fr)} .about-wrap{grid-template-columns:1fr} }
+  @media (max-width:560px){
+    .grid.cols-3{grid-template-columns:1fr}
+    .headline{font-size: clamp(1.6rem, 8vw, 2.4rem)}
+  }
+  /* prefers reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    .grain{animation:none}
+    .headline .grad{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Live background -->
+<div class="bg-wrap" aria-hidden="true">
+  <canvas id="bgCanvas"></canvas>
+  <div class="grain"></div>
+</div>
+
+<header>
+  <div class="hero">
+    <span class="badge"><span class="pulse" aria-hidden="true"></span> Available for September bookings</span>
+    <p class="kicker">.</p>
+    <h1 class="headline">
+      <span class="grad">DESIGNS THAT</span>
+      <br>
+      <span class="rotator" aria-live="polite">
+        <span class="active">MOVE BRANDS</span>
+        <span>STOP SCROLLS</span>
+        <span>BOOST SALES</span>
+        <span>RAISE AOV</span>
+      </span>
+    </h2>
+    <p>.</p>
+    <div class="cta-wrap">
+      <button class="cta" onclick="scrollToForm()">Let's Work Together</button>
+      <button class="ghost" onclick="document.getElementById('portfolio').scrollIntoView({behavior:'smooth'})">View Portfolio</button>
+    </div>
+    <div class="trust">
+      Trusted by
+      <!-- replaced image tags with logo+name chips for Aurora, Kite, North -->
+      <span class="brand" aria-label="Aurora">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff8a3d"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><circle cx="12" cy="12" r="9" stroke="url(#a)" stroke-width="2"/></svg>
+        <span>Aurora</span>
+      </span>
+      <span class="brand" aria-label="Kite">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4l10 4-6 6-4-10zm4 10l6 6 2-8-8 2z" stroke="#9aa6b2" stroke-width="1.5" /></svg>
+        <span>Kite</span>
+      </span>
+      <span class="brand" aria-label="North">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z" stroke="#9aa6b2" stroke-width="1.5"/></svg>
+        <span>North</span>
+      </span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+          <!-- ===== About Me (added BEFORE WHO) ===== -->
+  <section class="fade-in" id="about">
+    <h2>ABOUT ME</h2>
+    <div class="about-wrap">
+      <div class="card fade-in" style="cursor:auto">
+        <div style="display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap">
+          <!-- Circular portrait with subtle glow -->
+          <img
+            src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&h=400&q=80"
+            alt="Alex portrait"
+            style="width:180px; height:180px; object-fit:cover; border-radius:50%;
+                   border:2px solid rgba(255,255,255,0.15);
+                   box-shadow:0 0 0 3px rgba(255,255,255,0.06),
+                              0 12px 36px rgba(124,58,237,0.28),
+                              0 6px 18px rgba(255,109,0,0.18);
+                   flex:0 0 auto"
+            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1502685104226-ee32379fefbe?auto=format&fit=crop&w=400&h=400&q=80';">
+
+          <div style="min-width:240px; flex:1 1 260px">
+            <h3>Hi, I’m Alex</h3>
+            <p class="muted">I help brands turn static ideas into scroll-stopping stories. From lean startups to growing D2C labels, I focus on clear messaging, crisp visuals and motion that drives measurable outcomes.</p>
+          </div>
+        </div>
+
+        <div style="display:grid;gap:10px;margin-top:12px">
+          <div class="about-point">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M20 7L9 18l-5-5" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="muted">7+ years crafting explainers, product reveals & social animations</span>
+          </div>
+          <div class="about-point">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M20 7L9 18l-5-5" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="muted">End-to-end support: scripting, storyboards, design & sound</span>
+          </div>
+          <div class="about-point">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M20 7L9 18l-5-5" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="muted">Fast turnarounds and clean, on-brand motion systems</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fade-in" style="cursor:auto">
+        <h3>Tools & Workflow</h3>
+        <p class="muted">After Effects, Premiere Pro, Illustrator, Figma, Blender (basic), and AI-assisted ideation for quicker iterations.</p>
+        <div class="grid resp" style="margin-top:10px;align-items:center">
+          <div class="chip" style="display:flex;align-items:center;gap:6px">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/aftereffects/aftereffects-original.svg" alt="After Effects" style="width:18px;height:18px">
+            After Effects
+          </div>
+          <div class="chip" style="display:flex;align-items:center;gap:6px">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/premierepro/premierepro-original.svg" alt="Premiere Pro" style="width:18px;height:18px">
+            Premiere
+          </div>
+          <div class="chip" style="display:flex;align-items:center;gap:6px">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/figma/figma-original.svg" alt="Figma" style="width:18px;height:18px">
+            Figma
+          </div>
+          <div class="chip" style="display:flex;align-items:center;gap:6px">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/illustrator/illustrator-plain.svg" alt="Illustrator" style="width:18px;height:18px">
+            Illustrator
+          </div>
+          <div class="chip" style="display:flex;align-items:center;gap:6px">
+            <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/blender/blender-original.svg" alt="Blender" style="width:18px;height:18px">
+            Blender
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- WHO -->
+  <section class="fade-in" id="who">
+    <h2>WHO NEEDS MOTION GRAPHICS?</h2>
+    <div class="grid grid--gap grid resp">
+      <div class="grid resp cols-3" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px">
+        <div class="card fade-in">
+          <img class="thumb" loading="lazy" src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&w=1600&q=80" alt="E-commerce products">
+          <h3>E-commerce & D2C</h3><p class="muted">Small labels, skincare & lifestyle product launches.</p>
+        </div>
+
+        <!-- UPDATED: Food & Beverage image (bright/visible) -->
+        <div class="card fade-in">
+          <img class="thumb" loading="eager" src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=1600&q=80" alt="Food & Beverage — bright plate and drink">
+          <h3>Food & Beverage <span class="chip">New</span></h3>
+          <p class="muted">Cloud kitchens, cafes and packaged foods.</p>
+        </div>
+
+        <div class="card fade-in">
+          <img class="thumb" loading="lazy" src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1600&q=80" alt="Education visuals">
+          <h3>Education & Training</h3><p class="muted">Explainer videos and course intros for edtech.</p>
+        </div>
+        <div class="card fade-in">
+          <img class="thumb" loading="lazy" src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=1600&q=80" alt="Personal brand setup">
+          <h3>Personal Brands</h3><p class="muted">Coaches, creators and consultants — reels that convert.</p>
+        </div>
+        <div class="card fade-in">
+          <img class="thumb" loading="lazy" src="https://images.unsplash.com/photo-1506784983877-45594efa4cbe?auto=format&fit=crop&w=1600&q=80" alt="Lifestyle & events">
+          <h3>Lifestyle & Events</h3><p class="muted">Promos, invites, & event hype creatives.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHAT -->
+  <section class="fade-in" id="what">
+    <h2>WHAT I MAKE</h2>
+    <div class="grid cols-3 resp">
+      <div class="card fade-in"><img class="thumb" loading="lazy" src="https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=1600&q=80" alt="Explainer visuals"><h3>Explainer Videos</h3><p class="muted">Clear, conversion-focused story-driven explainers.</p></div>
+      <div class="card fade-in"><img class="thumb" loading="lazy" src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1600&q=80" alt="Product animation"><h3>Product Animations</h3><p class="muted">3D/2D product reveals, UX motion and demo loops.</p></div>
+      <div class="card fade-in"><img class="thumb" loading="lazy" src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=1600&q=80" alt="Reels & templates"><h3>Social Reels & Templates</h3><p class="muted">Adaptable templates, reels and story animations.</p></div>
+    </div>
+  </section>
+
+  <!-- PAIN -->
+  <section class="fade-in" id="pain">
+    <h2>CLIENT PAIN POINTS</h2>
+    <div class="grid resp">
+      <div class="card fade-in"><p>Static content is getting lost in feeds.</p></div>
+      <div class="card fade-in"><p>Struggling to explain product value quickly.</p></div>
+      <div class="card fade-in"><p>Low engagement & ad creative fatigue.</p></div>
+      <div class="card fade-in"><p>Inconsistent brand visuals across channels.</p></div>
+    </div>
+  </section>
+
+  <!-- WHY ME -->
+  <section class="fade-in" id="why">
+    <h2>WHY ME?</h2>
+    <div class="grid cols-3 resp">
+      <div class="card fade-in"><h3>Business Impact First</h3><p class="muted">I design to move KPIs — clicks, watch time and conversions.</p></div>
+      <div class="card fade-in"><h3>Affordable Expertise</h3><p class="muted">Agency-calibre quality, priced for SMBs.</p></div>
+      <div class="card fade-in"><h3>Fast Turnaround</h3><p class="muted">Tight deadlines met without cutting creative corners.</p></div>
+      <div class="card fade-in"><h3>Brand Consistency</h3><p class="muted">All motion follows your visual system and voice.</p></div>
+      <div class="card fade-in"><h3>Scalable Partnership</h3><p class="muted">From one-off reels to ongoing campaign work.</p></div>
+      <div class="card fade-in"><h3>AI-Enhanced Workflow</h3><p class="muted">Smarter ideation & faster iterations with AI tools.</p></div>
+    </div>
+  </section>
+
+  <!-- Portfolio with modal triggers -->
+  <section class="fade-in" id="portfolio">
+    <h2>PORTFOLIO</h2>
+    <div class="card-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px">
+      <div class="card fade-in" onclick="openModal({type:'image',src:'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=80', title:'Explainer'})">
+        <img class="thumb" loading="lazy" src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=70" alt="">
+        <h3>Explainer — EdTech</h3>
+        <p class="muted">Short explainer showing product flow and benefit.</p>
+      </div>
+
+      <div class="card fade-in" onclick="openModal({type:'gif',src:'https://media.giphy.com/media/26FPqut4iF3k7h3pO/giphy.gif', title:'Social Reel'})">
+        <img class="thumb" loading="lazy" src="https://media.giphy.com/media/26FPqut4iF3k7h3pO/200w_d.gif" alt="">
+        <h3>Social Reel — Fashion</h3>
+        <p class="muted">Looping creative used for Instagram & ads.</p>
+      </div>
+
+      <div class="card fade-in" onclick="openModal({type:'video',src:'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4', title:'Product Launch'})">
+        <img class="thumb" loading="lazy" src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=70" alt="">
+        <h3>Product Launch — Gadget</h3>
+        <p class="muted">Cinematic product reveal optimized for ad platforms.</p>
+      </div>
+
+      <div class="card fade-in" onclick="openModal({type:'embed',src:'https://www.youtube.com/embed/dQw4w9WgXcQ', title:'YouTube — Full Case Study'})">
+        <img class="thumb" loading="lazy" src="https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg" alt="">
+        <h3>Case Study — Full</h3>
+        <p class="muted">Long-form case study — deployable to landing pages.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Testimonials (added BEFORE Contact) ===== -->
+  <section class="fade-in" id="testimonials">
+    <h2>TESTIMONIALS</h2>
+    <div class="grid resp">
+      <div class="card fade-in" style="cursor:auto">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <img class="avatar" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=60" alt="Client portrait">
+          <div>
+            <p class="quote">“Alex lifted our landing page CVR by 23% in two weeks. Clean, on-brand, and fast.”</p>
+            <div class="byline">Priya Sharma — Growth Lead, Aurora</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fade-in" style="cursor:auto">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <img class="avatar" src="https://images.unsplash.com/photo-1502685104226-ee32379fefbe?auto=format&fit=crop&w=200&q=60" alt="Client portrait">
+          <div>
+            <p class="quote">“From storyboard to final cut, the process was seamless. Our reel outperformed every past creative.”</p>
+            <div class="byline">Marcus Lee — Marketing Manager, Kite</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fade-in" style="cursor:auto">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <img class="avatar" src="https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?auto=format&fit=crop&w=200&q=60" alt="Client portrait">
+          <div>
+            <p class="quote">“Nailed the product reveal. We finally have ad assets that scale across channels.”</p>
+            <div class="byline">Elena Petrova — PM, North</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fade-in" style="cursor:auto">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <img class="avatar" src="https://images.unsplash.com/photo-1527980965255-d3b416303d12?auto=format&fit=crop&w=200&q=60" alt="Client portrait">
+          <div>
+            <p class="quote">“Sharp design instincts and thoughtful motion. Turned our brief into something memorable.”</p>
+            <div class="byline">Hannah Kim — Brand Designer, Aurora</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fade-in" style="cursor:auto">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <img class="avatar" src="https://images.unsplash.com/photo-1554151228-14d9def656e4?auto=format&fit=crop&w=200&q=60" alt="Client portrait">
+          <div>
+            <p class="quote">“Quick turnaround without sacrificing quality. We hit our launch date with room to spare.”</p>
+            <div class="byline">Diego Alvarez — Ops Lead, Kite</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact form -->
+  <section class="fade-in" id="contact">
+    <h2>CONTACT & ENQUIRY</h2>
+    <form id="inquiryForm" autocomplete="on">
+      <div class="row">
+        <input name="name" type="text" placeholder="Full name" required>
+      </div>
+      <div class="row">
+        <div class="col"><input name="email" type="email" placeholder="Email address" required></div>
+        <div class="col"><input name="phone" type="tel" placeholder="Phone (optional)"></div>
+      </div>
+      <input name="company" type="text" placeholder="Company / Brand (optional)">
+      <div class="row">
+        <div class="col">
+          <select name="projectType" required>
+            <option value="" disabled selected>Project Type</option>
+            <option>Explainer Video</option>
+            <option>Social Media Animations</option>
+            <option>Product Launch</option>
+            <option>Event Promo</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="col">
+          <select name="budget">
+            <option value="" disabled selected>Budget range</option>
+            <option>&lt;$500</option>
+            <option>$500–$1000</option>
+            <option>$1000–$3000</option>
+            <option>$3000+</option>
+          </select>
+        </div>
+      </div>
+      <textarea name="message" placeholder="Tell me about the project — goals, platform, timeline..." required></textarea>
+
+      <div style="display:flex;gap:12px;align-items:center;justify-content:center;margin-top:6px">
+        <label style="color:var(--muted);font-size:.9rem">
+          <input type="checkbox" name="consent" required> I agree to be contacted about this enquiry
+        </label>
+      </div>
+
+      <button type="submit">Send Enquiry</button>
+      <p id="formStatus" class="muted" style="text-align:center;margin-top:8px"></p>
+    </form>
+  </section>
+</main>
+
+<!-- Modal -->
+<div id="modal" role="dialog" aria-hidden="true" aria-modal="true" onclick="outsideClick(event)">
+  <div class="inner" role="document" aria-label="Project preview">
+    <button class="close" aria-label="Close preview" onclick="closeModal()">&times;</button>
+    <!-- dynamic container -->
+    <div id="modalBody" style="width:100%;display:flex;align-items:center;justify-content:center"></div>
+  </div>
+</div>
+
+<footer>
+  <small>© 2025 — Motion Graphics Portfolio • Designed to convert • <span class="muted">hello@yourdomain.com</span></small>
+</footer>
+
+<script>
+/* 0) Word rotator for headline */
+const words = Array.from(document.querySelectorAll('.rotator span'));
+let idx = 0;
+setInterval(()=>{
+  words[idx].classList.remove('active');
+  idx = (idx + 1) % words.length;
+  words[idx].classList.add('active');
+}, 2200);
+
+/* 1) Fade-in on scroll */
+const faders = document.querySelectorAll('.fade-in');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e=>{
+    if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+  });
+},{threshold:0.15});
+faders.forEach(f=>io.observe(f));
+
+/* 2) Smooth scroll from header CTA */
+function scrollToForm(){
+  document.getElementById('contact').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* 3) Modal: supports {type:'image'|'gif'|'video'|'embed', src:'...', title:'...'} */
+const modal = document.getElementById('modal');
+const modalBody = document.getElementById('modalBody');
+
+function openModal({type, src, title='Preview'}){
+  modalBody.innerHTML = '';
+  modal.style.display = 'flex';
+  modal.setAttribute('aria-hidden','false');
+
+  if(type === 'image' || /\.jpe?g$|\.png$|\.webp$/i.test(src)){
+    const img = document.createElement('img');
+    img.src = src; img.alt = title; img.loading = 'eager';
+    modalBody.appendChild(img);
+  } else if(type === 'gif' || /\.gif$/i.test(src)){
+    const img = document.createElement('img');
+    img.src = src; img.alt = title; img.loading = 'eager';
+    modalBody.appendChild(img);
+  } else if(type === 'video' || /\.mp4$|\.webm$|\.ogg$/i.test(src)){
+    const vid = document.createElement('video');
+    vid.id = 'modalVideo'; vid.src = src; vid.controls = true; vid.autoplay = true; vid.playsInline = true;
+    modalBody.appendChild(vid);
+    vid.play().catch(()=>{ vid.controls = true; });
+  } else if(type === 'embed' || /youtube\.com|youtube-nocookie\.com|vimeo\.com/i.test(src)){
+    const iframe = document.createElement('iframe');
+    iframe.src = src; iframe.frameBorder = 0;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    iframe.allowFullscreen = true;
+    modalBody.appendChild(iframe);
+  } else {
+    const a = document.createElement('a');
+    a.href = src; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open preview';
+    modalBody.appendChild(a);
+  }
+  document.addEventListener('keydown', escClose);
+}
+function closeModal(){
+  const v = document.getElementById('modalVideo');
+  if(v){ try{ v.pause(); }catch(e){} }
+  modalBody.innerHTML = '';
+  modal.style.display = 'none';
+  modal.setAttribute('aria-hidden','true');
+  document.removeEventListener('keydown', escClose);
+}
+function outsideClick(e){ if(e.target === modal) closeModal(); }
+function escClose(e){ if(e.key === 'Escape') closeModal(); }
+
+/* 4) Form submit handler (demo) */
+const form = document.getElementById('inquiryForm');
+form.addEventListener('submit', async (ev)=>{
+  ev.preventDefault();
+  const status = document.getElementById('formStatus');
+  status.textContent = 'Sending…';
+  const data = Object.fromEntries(new FormData(form).entries());
+  try{
+    await new Promise(r=>setTimeout(r,900));
+    status.textContent = 'Thanks — I got your enquiry. I’ll reply within 24 hours.';
+    form.reset();
+  }catch(err){
+    console.error(err);
+    status.textContent = 'Could not send. Please email hello@yourdomain.com';
+  }
+});
+
+/* 5) Lightweight live canvas background (floating orbs + parallax) */
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d', { alpha: true });
+let W, H, orbs = [], mouse = {x:0,y:0};
+function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+window.addEventListener('mousemove', e=>{ mouse.x = e.clientX; mouse.y = e.clientY; });
+
+function makeOrb(){
+  const r = Math.random()*60+30;
+  return {
+    x: Math.random()*W, y: Math.random()*H*0.8,
+    r, a: Math.random()*Math.PI*2, s: (Math.random()*0.4+0.1)*(r/60)
+  };
+}
+for(let i=0;i<18;i++) orbs.push(makeOrb());
+
+function tick(){
+  ctx.clearRect(0,0,W,H);
+  for(const o of orbs){
+    o.a += 0.003 + o.s*0.002;
+    o.x += Math.cos(o.a)*0.2; o.y += Math.sin(o.a)*0.2;
+    // gentle parallax toward mouse
+    o.x += (mouse.x - W/2)*0.00003*o.r;
+    o.y += (mouse.y - H/2)*0.00003*o.r;
+
+    // wrap
+    if(o.x<-100) o.x=W+100; if(o.x>W+100) o.x=-100;
+    if(o.y<-100) o.y=H+100; if(o.y>H+100) o.y=-100;
+
+    const g = ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);
+    g.addColorStop(0, 'rgba(255,109,0,0.18)');
+    g.addColorStop(0.6, 'rgba(124,58,237,0.16)');
+    g.addColorStop(1, 'rgba(12,16,24,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(o.x,o.y,o.r,0,Math.PI*2); ctx.fill();
+  }
+  requestAnimationFrame(tick);
+}
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){ tick(); }
+</script>
+</body>
+</html>
